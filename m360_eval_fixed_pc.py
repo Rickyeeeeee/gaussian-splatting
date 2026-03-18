@@ -16,18 +16,20 @@ mipnerf360_path = "/workspace/data/MipNerf360"
 tnt_path = "/workspace/data/tandt_db/tandt"
 db_path = "/workspace/data/tandt_db/db"
 
-mipnerf360_output_path = "/workspace/work/FixedPC/MipNerf360/3dgs"
-tnt_output_path = "/workspace/work/FixedPC/tandt/3dgs"
-db_output_path = "/workspace/work/FixedPC/db/3dgs"
+cuda_device_id=0
 
+point_count = 500000
+mipnerf360_output_path = f"/workspace/work/A2TG_Baselines/FixedPC_500k/MipNerf360/3dgs"
+tnt_output_path = f"/workspace/work/A2TG_Baselines/FixedPC_500k/tandt/3dgs"
+db_output_path = f"/workspace/work/A2TG_Baselines/FixedPC_500k/db/3dgs"
 mipnerf360_outdoor_scenes = ["bicycle", "garden", "stump"]
-mipnerf360_outdoor_points = [500000 for i in range(len(mipnerf360_outdoor_scenes))]
+mipnerf360_outdoor_points = [point_count for i in range(len(mipnerf360_outdoor_scenes))]
 mipnerf360_indoor_scenes = ["room", "counter", "kitchen", "bonsai"]
-mipnerf360_indoor_points = [500000 for i in range(len(mipnerf360_indoor_scenes))]
+mipnerf360_indoor_points = [point_count for i in range(len(mipnerf360_indoor_scenes))]
 tanks_and_temples_scenes = ["truck", "train"]
-tanks_and_temples_points = [500000 for i in range(2)]
+tanks_and_temples_points = [point_count for i in range(2)]
 deep_blending_scenes = ["drjohnson", "playroom"] 
-deep_blending_points = [500000 for i in range(2)] 
+deep_blending_points = [point_count for i in range(2)] 
 
 parser = ArgumentParser(description="Full evaluation script parameters")
 parser.add_argument("--skip_training", action="store_true")
@@ -48,57 +50,57 @@ if not args.skip_training or not args.skip_rendering:
 
 if not args.skip_training:
     common_args = " --quiet --eval --test_iterations -1"
-    # for scene, max_points in zip(mipnerf360_outdoor_scenes, mipnerf360_outdoor_points):
-    #     source = mipnerf360_path + "/" + scene
-    #     model = mipnerf360_output_path
-    #     os.system("CUDA_VISIBLE_DEVICES=2 python train.py -s " + source + " -i images_4 -m " + model + "/" + scene + f" --max_points={max_points}" + common_args)
-    # for scene, max_points in zip(mipnerf360_indoor_scenes, mipnerf360_indoor_points):
-    #     source = mipnerf360_path + "/" + scene
-    #     model = mipnerf360_output_path
-    #     os.system("CUDA_VISIBLE_DEVICES=2 python train.py -s " + source + " -i images_2 -m " + model + "/" + scene + f" --max_points={max_points}" + common_args)
-    # for scene, max_points in zip(tanks_and_temples_scenes, tanks_and_temples_points):
-    #     source = tnt_path + "/" + scene
-    #     model = tnt_output_path
-    #     os.system("CUDA_VISIBLE_DEVICES=2 python train.py -s " + source + " -m " + model + "/" + scene + f" --max_points={max_points}" + common_args)
+    for scene, max_points in zip(mipnerf360_outdoor_scenes, mipnerf360_outdoor_points):
+        source = mipnerf360_path + "/" + scene
+        model = mipnerf360_output_path
+        os.system(f"CUDA_VISIBLE_DEVICES={cuda_device_id} python train.py -s " + source + " -i images_4 -m " + model + "/" + scene + f" --max_points={max_points}" + common_args)
+    for scene, max_points in zip(mipnerf360_indoor_scenes, mipnerf360_indoor_points):
+        source = mipnerf360_path + "/" + scene
+        model = mipnerf360_output_path
+        os.system(f"CUDA_VISIBLE_DEVICES={cuda_device_id} python train.py -s " + source + " -i images_2 -m " + model + "/" + scene + f" --max_points={max_points}" + common_args)
+    for scene, max_points in zip(tanks_and_temples_scenes, tanks_and_temples_points):
+        source = tnt_path + "/" + scene
+        model = tnt_output_path
+        os.system(f"CUDA_VISIBLE_DEVICES={cuda_device_id} python train.py -s " + source + " -m " + model + "/" + scene + f" --max_points={max_points}" + common_args)
     for scene, max_points in zip(deep_blending_scenes, deep_blending_points):
         source = db_path + "/" + scene
         model = db_output_path
-        os.system("CUDA_VISIBLE_DEVICES=2 python train.py -s " + source + " -m " + model + "/" + scene + f" --max_points={max_points}" + common_args)
+        os.system(f"CUDA_VISIBLE_DEVICES={cuda_device_id} python train.py -s " + source + " -m " + model + "/" + scene + f" --max_points={max_points}" + common_args)
 
 
 all_output_path = []
-# for scene in mipnerf360_outdoor_scenes:
-#     all_output_path.append(mipnerf360_output_path)
-# for scene in mipnerf360_indoor_scenes:
-#     all_output_path.append(mipnerf360_output_path)
-# for scene in tanks_and_temples_scenes:
-#     all_output_path.append(tnt_output_path)
+for scene in mipnerf360_outdoor_scenes:
+    all_output_path.append(mipnerf360_output_path)
+for scene in mipnerf360_indoor_scenes:
+    all_output_path.append(mipnerf360_output_path)
+for scene in tanks_and_temples_scenes:
+    all_output_path.append(tnt_output_path)
 for scene in deep_blending_scenes:
     all_output_path.append(db_output_path)
     
 if not args.skip_rendering:
 
     all_sources = []
-    # for scene in mipnerf360_outdoor_scenes:
-    #     all_sources.append(mipnerf360_path + "/" + scene)
-    # for scene in mipnerf360_indoor_scenes:
-    #     all_sources.append(mipnerf360_path + "/" + scene)
-    # for scene in tanks_and_temples_scenes:
-    #     all_sources.append(tnt_path + "/" + scene)
+    for scene in mipnerf360_outdoor_scenes:
+        all_sources.append(mipnerf360_path + "/" + scene)
+    for scene in mipnerf360_indoor_scenes:
+        all_sources.append(mipnerf360_path + "/" + scene)
+    for scene in tanks_and_temples_scenes:
+        all_sources.append(tnt_path + "/" + scene)
     for scene in deep_blending_scenes:
         all_sources.append(db_path + "/" + scene)
 
     common_args = " --quiet --eval --skip_train"
     for scene, source, output_path in zip(all_scenes, all_sources, all_output_path):
-        os.system("CUDA_VISIBLE_DEVICES=2 python render.py --iteration 30000 -s " + source + " -m " + output_path + "/" + scene + common_args)
+        os.system(f"CUDA_VISIBLE_DEVICES={cuda_device_id} python render.py --iteration 30000 -s " + source + " -m " + output_path + "/" + scene + common_args)
 
 if not args.skip_metrics:
     scenes_string = ""
     for scene, output_path in zip(all_scenes, all_output_path):
         scenes_string += "\"" + output_path + "/" + scene + "\" "
     
-    os.system("CUDA_VISIBLE_DEVICES=2 python metrics.py -m " + scenes_string)
+    os.system(f"CUDA_VISIBLE_DEVICES={cuda_device_id} python metrics.py -m " + scenes_string)
 
 if not args.skip_memory:
     for scene, output_path in zip(all_scenes, all_output_path):
-        os.system("CUDA_VISIBLE_DEVICES=2 python mem.py -m " + output_path + "/" + scene)
+        os.system(f"CUDA_VISIBLE_DEVICES={cuda_device_id} python mem.py -m " + output_path + "/" + scene)
